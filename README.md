@@ -4,7 +4,32 @@ How much memory can we save by compressing Granite 4.2 8B before it starts makin
 
 This study will compare a finance-tuned BF16 model with two 4-bit versions, W4A16 and NVFP4. Canadian public filings provide a small set of checks for errors that a numerical score can miss.
 
-**Status** — Experiment design. This repository contains the [technical plan](technical-plan.md). Training code, checkpoints and measurements are still pending. There is nothing to install or run yet.
+## Run the FinQA baseline on CPU
+
+The evaluator runs on Python 3.14 with [uv](https://docs.astral.sh/uv/). From the repository root, run the commands below. On Windows, replace `.venv/bin/python` with `.venv/Scripts/python.exe`.
+
+```sh
+uv venv --python 3.14
+uv pip install -r requirements.txt
+.venv/bin/python -m unittest -v
+.venv/bin/python finqa.py
+.venv/bin/python finqa.py --replay
+```
+
+The first run downloads the [FinQA executor and development data](https://github.com/czyssrs/FinQA/tree/0f16e2867befa6840783e58be38c9efb9229d742) as needed. The script checks SHA-256 digests before loading either file. Both stay in the ignored `outputs/` directory.
+
+| CPU check | Correct | Missing | Invalid | Execution accuracy |
+| --- | ---: | ---: | ---: | ---: |
+| Table difference | 6/883 | 238 | 0 | 0.68% |
+| Reference program replay | 883/883 | 0 | 0 | 100% |
+
+The default rule skips the header and subtracts the second value from the first in the first row with two parseable value cells after the label. It ignores the question. Replay executes the provided solutions to check the scoring pipeline. Granite inference and training are pending.
+
+### Score generated programs
+
+Pass a JSON object mapping FinQA development IDs to program strings with `.venv/bin/python finqa.py --predictions outputs/predictions.json`. Use FinQA syntax such as `subtract(1250, 1000), divide(#0, 1000)`. Separate arguments and steps with a comma and a space.
+
+The scorer compares execution results with `qa.exe_ans`. Missing and invalid programs count against all 883 questions. Unknown or duplicate IDs stop the run. This measures execution accuracy only. Different programs can produce the same answer.
 
 ## What counts as a correct answer?
 
@@ -18,7 +43,7 @@ Suppose a filing reports revenue of C$1,250 million this year and C$1,000 millio
 | Does calibration data matter? | General and financial examples with equal token budgets | Questions gained and lost after W4A16 compression |
 | Which version should we serve? | BF16, W4A16 and NVFP4 on the same GPU | Accuracy, peak memory, time to first token, p95 latency and throughput |
 
-The first milestone is a reproducible untuned baseline. The [evaluation protocol](technical-plan.md#evaluation) explains how to select questions, check answers and keep the Canadian examples separate from public benchmark scores.
+The [evaluation protocol](technical-plan.md#evaluation) explains how to select questions, check answers and keep the Canadian examples separate from public benchmark scores.
 
 ## References
 

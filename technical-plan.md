@@ -4,7 +4,7 @@ Use [Granite 4.2 8B](https://www.ibm.com/granite/docs/models/granite4-2) for all
 
 ## Evaluation
 
-- Run the [FinQA](https://github.com/czyssrs/FinQA) evaluator on generated calculation programs. Check that a known correct program passes and a program with swapped subtraction operands fails. Use [IFEval](https://github.com/google-research/google-research/tree/master/instruction_following_eval) to detect instruction-following regressions.
+- Use the [CPU evaluator](README.md#run-the-finqa-baseline-on-cpu) to compare generated programs on the same 883 FinQA development questions. Reserve the test split for final evaluation. Use [IFEval](https://github.com/google-research/google-research/tree/master/instruction_following_eval) to detect instruction-following regressions.
 - Freeze split names, item IDs, model and tokenizer revisions, prompts, thinking mode, decoding settings and scorer versions. Report subsets as subsets. Record paired wins and losses for each model comparison.
 - Prepare ten development questions from Canadian issuers and ten held-out questions from different issuers. Keep translations and restatements together. Check the value, reporting period, currency, scale and cited source. Count unsupported answers and unnecessary refusals separately. Report raw counts given the small sample.
 - For a retrieval check, place the same evidence at different positions among distractors in 4K and 16K token inputs. Score source selection separately from answer accuracy. Keep these results separate from runs that supply the relevant excerpt directly.
