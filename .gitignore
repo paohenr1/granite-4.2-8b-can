@@ -1,0 +1,10 @@
+/private/
+.env
+.env.*
+.venv/
+__pycache__/
+*.safetensors
+*.gguf
+*.pt
+/outputs/
+/checkpoints/
