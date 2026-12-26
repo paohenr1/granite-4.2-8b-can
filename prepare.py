@@ -48,10 +48,14 @@ def prepare(row, tok):
     return {"id": row["id"], "prompt": prompt, "tokens": len(ids)}
 
 
+def smoke_rows():
+    return sorted(finqa.development_rows(),
+                  key=lambda row: hashlib.sha256(row["id"].encode()).digest())[:32]
+
+
 def main():
     tok = tokenizer()
-    rows = sorted(finqa.development_rows(),
-                  key=lambda row: hashlib.sha256(row["id"].encode()).digest())[:32]
+    rows = smoke_rows()
     samples = [prepare(row, tok) for row in rows]
     path = Path("outputs/finqa-smoke.jsonl")
     path.write_text("".join(json.dumps(s) + "\n" for s in samples), encoding="utf-8")

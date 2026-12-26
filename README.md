@@ -4,6 +4,8 @@ How much memory can we save by compressing Granite 4.2 8B before it starts makin
 
 This study will compare a finance-tuned BF16 model with two 4-bit versions, W4A16 and NVFP4. Canadian public filings provide a small set of checks for errors that a numerical score can miss.
 
+The [research log](RESEARCH.md) records the CPU results, a filing example and the checks behind the first inference run. Granite predictions are pending.
+
 ## Run the FinQA baseline on CPU
 
 The evaluator runs on Python 3.14 with [uv](https://docs.astral.sh/uv/). From the repository root, run the commands below. On Windows, replace `.venv/bin/python` with `.venv/Scripts/python.exe`.
@@ -38,6 +40,20 @@ Run `.venv/bin/python prepare.py` after installing the dependencies above. The c
 The script sorts development IDs by SHA-256 and takes the first 32. It renders each full document and question with thinking disabled and writes the ID, formatted prompt and token count to `outputs/finqa-smoke.jsonl`. Both download and output directories are Git-ignored. The prompts already include the assistant prefix. Pass them directly to a completion endpoint without applying a second chat template.
 
 This sample checks the inference pipeline. Use all 883 development questions for the planned comparison. The CPU command generates no predictions.
+
+## Run the 32-question sample
+
+Prepare the prompts first. The following commands describe the planned GPU run. Only the client has been tested locally, using a temporary HTTP server.
+
+In a separate vLLM environment on the GPU host, start the server from the same machine as the client. This step downloads the model weights if the server has no cached copy.
+
+```sh
+vllm serve ibm-granite/granite-4.2-8b --revision a7042144125ce5ae64f89610e8289647fc000b9a --dtype bfloat16 --host 127.0.0.1 --port 8000 --max-model-len 4096
+```
+
+From the repository root in the CPU environment, run `.venv/bin/python infer.py`. The client sends one prompt at a time to the local completions endpoint. It uses [IBM’s sampling settings](https://www.ibm.com/granite/docs/models/granite4-2) with temperature 1.0, top-p 0.95, seed 42 and a 256-token output limit.
+
+The client prints execution accuracy over the 32 selected rows and saves raw responses, prompt hashes and settings in `outputs/granite-smoke.jsonl`. It checks prompt token counts but cannot independently confirm the server revision. Keep the server launch command and version with the results. A stopped run leaves a partial log. Use `--output outputs/retry.jsonl` for a fresh run. This log differs from the full-split prediction map accepted by `finqa.py`.
 
 ## What counts as a correct answer?
 
