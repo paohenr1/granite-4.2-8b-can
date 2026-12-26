@@ -9,13 +9,11 @@ from urllib.request import urlopen
 REVISION = "0f16e2867befa6840783e58be38c9efb9229d742"
 
 
-def artifact(source, digest):
-    path = Path("outputs") / source
+def artifact(url, path, digest):
     if path.exists():
         data = path.read_bytes()
     else:
         path.parent.mkdir(parents=True, exist_ok=True)
-        url = f"https://raw.githubusercontent.com/czyssrs/FinQA/{REVISION}/{source}"
         with urlopen(url, timeout=60) as response:
             data = response.read()
 
@@ -26,8 +24,13 @@ def artifact(source, digest):
     return data
 
 
+def finqa_file(source, digest):
+    url = f"https://raw.githubusercontent.com/czyssrs/FinQA/{REVISION}/{source}"
+    return artifact(url, Path("outputs") / source, digest)
+
+
 def executor():
-    source = artifact(
+    source = finqa_file(
         "code/evaluate/evaluate.py",
         "845cd131cab843eceff256cf6d392978cc470a7da4a80107beb56027fdca5c13",
     )
@@ -78,16 +81,20 @@ def unique_pairs(pairs):
     return result
 
 
+def development_rows():
+    return json.loads(finqa_file(
+        "dataset/dev.json",
+        "a847fb7e0d61a3125a1e2909852df6b89f1ee64d2c5ff1bf689e332214deee51",
+    ))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--predictions", type=Path)
     mode.add_argument("--replay", action="store_true")
     args = parser.parse_args()
-    rows = json.loads(artifact(
-        "dataset/dev.json",
-        "a847fb7e0d61a3125a1e2909852df6b89f1ee64d2c5ff1bf689e332214deee51",
-    ))
+    rows = development_rows()
     if args.predictions:
         predictions = json.loads(args.predictions.read_bytes(), object_pairs_hook=unique_pairs)
         if not isinstance(predictions, dict) or not all(isinstance(p, str) for p in predictions.values()):
