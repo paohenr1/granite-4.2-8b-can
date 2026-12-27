@@ -34,15 +34,15 @@ def tokenizer():
     return AutoTokenizer.from_pretrained(folder, local_files_only=True)
 
 
-def messages(row):
+def messages(row, instructions=INSTRUCTIONS):
     table = "\n".join(" | ".join(cells) for cells in row["table"])
     document = "\n".join([*row["pre_text"], table, *row["post_text"]])
-    return [{"role": "system", "content": INSTRUCTIONS},
+    return [{"role": "system", "content": instructions},
             {"role": "user", "content": document + "\nQuestion: " + row["qa"]["question"]}]
 
 
-def prepare(row, tok):
-    prompt = tok.apply_chat_template(messages(row), tokenize=False,
+def prepare(row, tok, instructions=INSTRUCTIONS):
+    prompt = tok.apply_chat_template(messages(row, instructions), tokenize=False,
                                      add_generation_prompt=True, enable_thinking=False)
     ids = tok.encode(prompt, add_special_tokens=False)
     return {"id": row["id"], "prompt": prompt, "tokens": len(ids)}
