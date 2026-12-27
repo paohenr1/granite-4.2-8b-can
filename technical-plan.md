@@ -11,6 +11,8 @@ Use [Granite 4.2 8B](https://www.ibm.com/granite/docs/models/granite4-2) for all
 
 ## Training
 
+The [GPU compatibility test](gpu/README.md) uses synthetic data on an L40S to check the training and compression software before the full comparison. Its outputs provide no evidence of accuracy gains.
+
 Start with verified programs from the FinQA training split. Check permissions, execute the programs and inspect converted examples. Exclude evaluation sources from training and calibration. Record possible overlap with pretraining data.
 
 Run a few LoRA updates on BF16 weights before a full epoch. Inspect target layers, loss masks, truncation, gradients, peak memory and tokens per second. Compare adapter and merged outputs on fixed examples. Evaluate the untuned and tuned models with identical inputs. For calculator-assisted cases, check both the operands and the executed result.
